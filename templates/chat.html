@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DaiP智能聊天室</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="chat-container">
+        <!-- 顶部标题栏 -->
+        <div class="chat-header">
+            <div class="header-left">
+                <button id="toggle-users-btn" class="mobile-only">
+                    <i class="fas fa-users"></i>
+                </button>
+                <div class="logo">DaiP智能聊天室</div>
+            </div>
+            <div class="user-info">
+                <button id="theme-toggle" class="theme-toggle">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <span>当前用户: {{ username }}</span>
+                <button id="logout-button">退出</button>
+            </div>
+        </div>
+        
+        <div class="chat-content">
+            <!-- 左侧用户列表 -->
+            <div class="user-list">
+                <div class="user-list-header">
+                    <h3>在线用户 ({{ online_users|length }})</h3>
+                    <button id="toggle-user-list" class="toggle-btn">
+                        《
+                    </button>
+                </div>
+                <div class="users-container">
+                    <div class="user-group">
+                        <h4>我的好友</h4>
+                        <div class="users">
+                            {% for user in online_users %}
+                            <div class="user-item" data-username="{{ user }}">
+                                <span class="user-status online"></span>
+                                <span class="user-name">{{ user }}</span>
+                                {% if user == username %}
+                                <span class="self-tag">(我)</span>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧聊天区域 -->
+            <div class="chat-main">
+                <!-- 聊天消息区域 -->
+                <div class="message-area" id="message-area">
+                    <div class="welcome-message">
+                        欢迎加入DaiP智能聊天室！
+                    </div>
+                </div>
+                
+                <!-- 消息输入区域 -->
+                <div class="input-area">
+                    <div class="input-tools">
+                        <button class="tool-btn" id="emoji-btn" title="表情">
+                            😊
+                        </button>
+                        <button class="tool-btn" id="movie-btn" title="电影">
+                            🎬
+                        </button>
+                        <button class="tool-btn" id="ai-btn" title="川小农">
+                            👨‍🌾
+                        </button>
+                        <button class="tool-btn" id="weather-btn" title="天气">
+                            ☁️
+                        </button>
+                        <button class="tool-btn" id="music-btn" title="音乐">
+                            🎵
+                        </button>
+                    </div>
+                    <div class="input-row">
+                        <textarea id="message-input" placeholder="输入消息... 支持@命令（@电影 url 或 @川小农）"></textarea>
+                        <button id="send-button">发送</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 表情选择器 -->
+    <div class="emoji-picker" id="emoji-picker">
+        <div class="emoji-grid">
+            <span>😀</span><span>😃</span><span>😄</span><span>😁</span><span>😆</span><span>😅</span><span>😂</span><span>🤣</span><span>😊</span><span>😇</span>
+            <span>🙂</span><span>🙃</span><span>😉</span><span>😌</span><span>😍</span><span>🥰</span><span>😘</span><span>😗</span><span>😙</span><span>😚</span>
+            <span>😋</span><span>😛</span><span>😝</span><span>😜</span><span>🤪</span><span>🤨</span><span>🧐</span><span>🤓</span><span>😎</span><span>🤩</span>
+            <span>🥳</span><span>😏</span><span>😒</span><span>😞</span><span>😔</span><span>😟</span><span>😕</span><span>🙁</span><span>☹️</span><span>😣</span>
+            <span>😖</span><span>😫</span><span>😩</span><span>🥺</span><span>😢</span><span>😭</span><span>😤</span><span>😠</span><span>😡</span><span>🤬</span>
+            <span>🤯</span><span>😳</span><span>🥵</span><span>🥶</span><span>😱</span><span>😨</span><span>😰</span><span>😥</span><span>😓</span><span>🤗</span>
+            <span>🤔</span><span>🤭</span><span>🤫</span><span>🤥</span><span>😶</span><span>😐</span><span>😑</span><span>😬</span><span>🙄</span><span>😯</span>
+            <span>😦</span><span>😧</span><span>😮</span><span>😲</span><span>🥱</span><span>😴</span><span>🤤</span><span>😪</span><span>😵</span><span>🤐</span>
+            <span>🥴</span><span>🤢</span><span>🤮</span><span>🤧</span><span>😷</span><span>🤒</span><span>🤕</span><span>🤑</span><span>🤠</span><span>😈</span>
+            <span>👿</span><span>👹</span><span>👺</span><span>🤡</span><span>💩</span><span>👻</span><span>💀</span><span>☠️</span><span>👽</span><span>👾</span>
+            <span>🤖</span><span>🎃</span><span>😺</span><span>😸</span><span>😹</span><span>😻</span><span>😼</span><span>😽</span><span>🙀</span><span>😿</span><span>😾</span>
+        </div>
+    </div>
+
+    <!-- 命令面板 -->
+    <div id="commands-panel" class="commands-panel">
+        <div class="command-title">可用命令</div>
+        <div class="command-item">
+            <span class="command-prefix">@川小农</span>
+            <span class="command-description">与AI助手对话</span>
+        </div>
+        <div class="command-item">
+            <span class="command-prefix">@电影</span>
+            <span class="command-description">播放电影视频</span>
+        </div>
+        <div class="command-item">
+            <span class="command-prefix">@天气</span>
+            <span class="command-description">查询城市天气</span>
+        </div>
+        <div class="command-item">
+            <span class="command-prefix">@音乐</span>
+            <span class="command-description">播放网易云音乐</span>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="/static/js/chat.js"></script>
+</body>
+</html>

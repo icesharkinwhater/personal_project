@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# Logs
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Database
+*.db
+
+# Media
+*.mp3
+
+# Test files
+*_test.py
+*_test.js
+
+# Misc
+chat_background/
+weather_request
+weather_response.txt
