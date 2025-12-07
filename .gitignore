@@ -1,29 +1,39 @@
-# 虚拟环境目录
-venv/
-
-# Python编译缓存
+# Python
 __pycache__/
 *.pyc
+venv/
 
-# 数据库文件
+# Logs
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Database
 *.db
+
+# Media
+*.mp3
+
+# Test files
+*_test.py
+*_test.js
+
+# Misc
+chat_background/
+weather_request
+weather_response.txt
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
 
 # 输出文件
 output.txt
 
 # Git仓库目录
 .git/
-
-# 编辑器配置
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# 操作系统文件
-.DS_Store
-Thumbs.db
-
-# 日志文件
-*.log

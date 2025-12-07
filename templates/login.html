@@ -3,12 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<<<<<<< HEAD
     <title>智能瞭望数据分析处理系统 - 登录</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+=======
+    <title>DaiP智能聊天室 - 登录/注册</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+>>>>>>> a09ef260db32f7fc7869eca6270aa61dd56c26b4
 </head>
 <body>
     <div class="login-container">
         <div class="login-box">
+<<<<<<< HEAD
             <div class="login-header">
                 <h1>智能瞭望数据分析处理系统</h1>
                 <p>登录以访问后台管理</p>
@@ -35,5 +41,65 @@
     </div>
     
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+=======
+            <h1>DaiP智能聊天室</h1>
+            {% if error %}
+            <div class="error-message">{{ error }}</div>
+            {% endif %}
+            
+            <!-- 切换选项卡 -->
+            <div class="tab-container">
+                <button class="tab-button active" data-tab="login">登录</button>
+                <button class="tab-button" data-tab="register">注册</button>
+            </div>
+            
+            <!-- 登录表单 -->
+            <form id="login-form" class="form-tab active" action="/login" method="POST">
+                <div class="form-group">
+                    <label for="login-username">用户名</label>
+                    <input type="text" id="login-username" name="username" placeholder="请输入您的用户名" required>
+                    <div id="login-username-validation" class="validation-message"></div>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">密码</label>
+                    <input type="password" id="login-password" name="password" placeholder="请输入您的密码" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-server_url">服务器地址</label>
+                    <select id="login-server_url" name="server_url" required>
+                        {% for server in servers %}
+                        <option value="{{ server.url }}">{{ server.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="submit-button">登录</button>
+            </form>
+            
+            <!-- 注册表单 -->
+            <form id="register-form" class="form-tab" action="/register" method="POST">
+                <div class="form-group">
+                    <label for="register-username">用户名</label>
+                    <input type="text" id="register-username" name="username" placeholder="请输入您的用户名" required>
+                    <div id="register-username-validation" class="validation-message"></div>
+                </div>
+                <div class="form-group">
+                    <label for="register-password">密码</label>
+                    <input type="password" id="register-password" name="password" placeholder="请输入您的密码" required>
+                </div>
+                <div class="form-group">
+                    <label for="register-server_url">服务器地址</label>
+                    <select id="register-server_url" name="server_url" required>
+                        {% for server in servers %}
+                        <option value="{{ server.url }}">{{ server.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="submit-button">注册</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/static/js/login.js"></script>
+>>>>>>> a09ef260db32f7fc7869eca6270aa61dd56c26b4
 </body>
 </html>
