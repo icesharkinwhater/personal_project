@@ -1,0 +1,312 @@
+{
+  "title": {
+    "text": "AI数据分析仪表盘",
+    "subtext": "实时数据可视化分析",
+    "left": "center",
+    "textStyle": {
+      "color": "#fff",
+      "fontSize": 24,
+      "fontWeight": "bold"
+    },
+    "subtextStyle": {
+      "color": "#ccc",
+      "fontSize": 14
+    }
+  },
+  "backgroundColor": "#1a1a2e",
+  "textStyle": {
+    "color": "#fff"
+  },
+  "charts": {
+    "pie": {
+      "title": {
+        "text": "数据分布分析",
+        "subtext": "各类型数据占比",
+        "left": "center",
+        "textStyle": {
+          "color": "#333",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        },
+        "subtextStyle": {
+          "color": "#666",
+          "fontSize": 12
+        }
+      },
+      "tooltip": {
+        "trigger": "item",
+        "formatter": "{a} <br/>{b}: {c} ({d}%)"
+      },
+      "legend": {
+        "orient": "vertical",
+        "left": "left",
+        "data": [
+          "百度",
+          "阿里巴巴",
+          "腾讯",
+          "字节跳动",
+          "美团"
+        ],
+        "textStyle": {
+          "color": "#333"
+        }
+      },
+      "series": [
+        {
+          "name": "数据分布分析",
+          "type": "pie",
+          "radius": [
+            "40%",
+            "70%"
+          ],
+          "center": [
+            "60%",
+            "50%"
+          ],
+          "data": [
+            {
+              "value": 335,
+              "name": "百度"
+            },
+            {
+              "value": 310,
+              "name": "阿里巴巴"
+            },
+            {
+              "value": 234,
+              "name": "腾讯"
+            },
+            {
+              "value": 135,
+              "name": "字节跳动"
+            },
+            {
+              "value": 1548,
+              "name": "美团"
+            }
+          ],
+          "emphasis": {
+            "itemStyle": {
+              "shadowBlur": 10,
+              "shadowOffsetX": 0,
+              "shadowColor": "rgba(0, 0, 0, 0.5)"
+            }
+          },
+          "itemStyle": {
+            "borderRadius": 8,
+            "borderColor": "#fff",
+            "borderWidth": 2
+          },
+          "label": {
+            "show": true,
+            "position": "outside",
+            "formatter": "{b}: {d}%"
+          },
+          "labelLine": {
+            "show": true
+          }
+        }
+      ],
+      "color": [
+        "#FF6B6B",
+        "#4ECDC4",
+        "#45B7D1",
+        "#96CEB4",
+        "#FFEAA7"
+      ],
+      "backgroundColor": "transparent"
+    },
+    "bar": {
+      "title": {
+        "text": "数据统计对比",
+        "subtext": "各类别数据量对比",
+        "left": "center",
+        "textStyle": {
+          "color": "#333",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        }
+      },
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "grid": {
+        "left": "3%",
+        "right": "4%",
+        "bottom": "3%",
+        "containLabel": true
+      },
+      "xAxis": {
+        "type": "category",
+        "data": [
+          "北京",
+          "上海",
+          "广州",
+          "深圳",
+          "杭州",
+          "南京",
+          "成都"
+        ],
+        "name": "类别",
+        "nameLocation": "middle",
+        "nameGap": 30,
+        "axisLabel": {
+          "interval": 0,
+          "rotate": 45
+        }
+      },
+      "yAxis": {
+        "type": "value",
+        "name": "数值",
+        "nameLocation": "middle",
+        "nameGap": 50
+      },
+      "series": [
+        {
+          "name": "数据统计对比",
+          "type": "bar",
+          "data": [
+            120,
+            200,
+            150,
+            80,
+            70,
+            110,
+            130
+          ],
+          "itemStyle": {
+            "color": {
+              "type": "linear",
+              "x": 0,
+              "y": 0,
+              "x2": 0,
+              "y2": 1,
+              "colorStops": [
+                {
+                  "offset": 0,
+                  "color": "#FF6B6B"
+                },
+                {
+                  "offset": 1,
+                  "color": "#4ECDC4"
+                }
+              ]
+            },
+            "borderRadius": [
+              4,
+              4,
+              0,
+              0
+            ]
+          },
+          "emphasis": {
+            "itemStyle": {
+              "shadowBlur": 10,
+              "shadowOffsetX": 0,
+              "shadowColor": "rgba(0, 0, 0, 0.5)"
+            }
+          },
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}"
+          }
+        }
+      ],
+      "backgroundColor": "transparent"
+    },
+    "line": {
+      "title": {
+        "text": "数据趋势分析",
+        "subtext": "数据变化趋势",
+        "left": "center",
+        "textStyle": {
+          "color": "#333",
+          "fontSize": 18,
+          "fontWeight": "bold"
+        }
+      },
+      "tooltip": {
+        "trigger": "axis"
+      },
+      "grid": {
+        "left": "3%",
+        "right": "4%",
+        "bottom": "3%",
+        "containLabel": true
+      },
+      "xAxis": {
+        "type": "category",
+        "boundaryGap": false,
+        "data": [
+          "2025-12-01",
+          "2025-12-02",
+          "2025-12-03",
+          "2025-12-04",
+          "2025-12-05",
+          "2025-12-06",
+          "2025-12-07"
+        ],
+        "name": "时间",
+        "nameLocation": "middle",
+        "nameGap": 30
+      },
+      "yAxis": {
+        "type": "value",
+        "name": "数值",
+        "nameLocation": "middle",
+        "nameGap": 50
+      },
+      "series": [
+        {
+          "name": "数据趋势分析",
+          "type": "line",
+          "stack": "Total",
+          "smooth": true,
+          "lineStyle": {
+            "width": 3,
+            "color": "#FF6B6B"
+          },
+          "areaStyle": {
+            "opacity": 0.3,
+            "color": {
+              "type": "linear",
+              "x": 0,
+              "y": 0,
+              "x2": 0,
+              "y2": 1,
+              "colorStops": [
+                {
+                  "offset": 0,
+                  "color": "#FF6B6B"
+                },
+                {
+                  "offset": 1,
+                  "color": "rgba(0, 0, 0, 0)"
+                }
+              ]
+            }
+          },
+          "emphasis": {
+            "focus": "series"
+          },
+          "data": [
+            120,
+            200,
+            150,
+            80,
+            70,
+            110,
+            130
+          ],
+          "symbol": "circle",
+          "symbolSize": 8
+        }
+      ],
+      "backgroundColor": "transparent"
+    }
+  }
+}

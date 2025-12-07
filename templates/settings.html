@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设置 - 智能瞭望数据分析处理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- 页面加载动画 -->
+    <div id="loader" class="loader">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">页面加载中...</div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="dashboard-container">
+        <!-- 顶部导航栏 -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1><i class="fas fa-cog"></i> 系统设置</h1>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <i class="fas fa-user-circle user-avatar"></i>
+                    <span class="welcome">欢迎, {{ user.username }}</span>
+                </div>
+                <a href="{{ url_for('logout') }}" class="logout-btn"><i class="fas fa-sign-out-alt"></i> 退出</a>
+            </div>
+        </header>
+        
+        <!-- 主要内容区域 -->
+        <main class="dashboard-main">
+            <!-- 左侧菜单栏 -->
+            <aside class="dashboard-sidebar" id="sidebar">
+                <div class="sidebar-logo">
+                    <i class="fas fa-search"></i>
+                    <span class="logo-text">瞭望系统</span>
+                </div>
+                <nav class="sidebar-nav">
+                    <ul>
+                        <li class="nav-item">
+                            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                                <i class="fas fa-home nav-icon"></i>
+                                <span class="nav-text">首页</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#data-repository" class="nav-link">
+                                <i class="fas fa-database nav-icon"></i>
+                                <span class="nav-text">数据仓库</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#rule-management" class="nav-link">
+                                <i class="fas fa-cogs nav-icon"></i>
+                                <span class="nav-text">规则库管理</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('crawl_content_management') }}" class="nav-link">
+                                <i class="fas fa-file-alt nav-icon"></i>
+                                <span class="nav-text">深采内容管理</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('ai_models_management') }}" class="nav-link">
+                                <i class="fas fa-robot nav-icon"></i>
+                                <span class="nav-text">AI模型引擎</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ url_for('ai_analysis') }}" class="nav-link">
+                                <i class="fas fa-chart-line nav-icon"></i>
+                                <span class="nav-text">AI分析与报告</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#reports" class="nav-link">
+                                <i class="fas fa-file-alt nav-icon"></i>
+                                <span class="nav-text">报告生成</span>
+                            </a>
+                        </li>
+                        <li class="nav-item active">
+                            <a href="{{ url_for('settings') }}" class="nav-link">
+                                <i class="fas fa-cog nav-icon"></i>
+                                <span class="nav-text">设置</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="system-info">
+                        <i class="fas fa-server"></i>
+                        <span>系统版本: 1.0.0</span>
+                    </div>
+                </div>
+            </aside>
+            
+            <!-- 设置内容区域 -->
+            <section class="settings-content">
+                <div class="settings-container">
+                    <div class="settings-header">
+                        <h2><i class="fas fa-user-cog"></i> 个人设置</h2>
+                        <p>管理您的账户信息和密码</p>
+                    </div>
+                    
+                    <div class="settings-sections">
+                        <!-- 用户信息卡片 -->
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-user"></i> 用户信息</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="user-profile">
+                                    <div class="avatar-section">
+                                        <div class="avatar-container">
+                                            <img src="{{ url_for('static', filename='images/avatars/' + user.avatar) }}" 
+                                                 alt="用户头像" class="user-avatar-large" 
+                                                 onerror="this.src='{{ url_for('static', filename='images/avatars/default.png') }}'">
+                                            <div class="avatar-overlay">
+                                                <i class="fas fa-camera"></i>
+                                                <span>更换头像</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="user-details">
+                                        <div class="detail-item">
+                                            <label>用户名:</label>
+                                            <span class="username-display">{{ user.username }}</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <label>用户角色:</label>
+                                            <span class="role-display">{{ user.role }}</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <label>创建时间:</label>
+                                            <span class="created-display">{{ user.created_at }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 密码修改卡片 -->
+                        <div class="settings-card">
+                            <div class="card-header">
+                                <h3><i class="fas fa-key"></i> 修改密码</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="passwordChangeForm" class="settings-form">
+                                    <div class="form-group">
+                                        <label for="current_password">当前密码 *</label>
+                                        <div class="password-input-container">
+                                            <input type="password" id="current_password" name="current_password" required>
+                                            <button type="button" class="password-toggle" onclick="togglePassword('current_password')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="new_password">新密码 *</label>
+                                        <div class="password-input-container">
+                                            <input type="password" id="new_password" name="new_password" required>
+                                            <button type="button" class="password-toggle" onclick="togglePassword('new_password')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                        <small class="form-help">密码至少需要6个字符</small>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="confirm_password">确认新密码 *</label>
+                                        <div class="password-input-container">
+                                            <input type="password" id="confirm_password" name="confirm_password" required>
+                                            <button type="button" class="password-toggle" onclick="togglePassword('confirm_password')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn btn-primary" id="changePasswordBtn">
+                                            <i class="fas fa-save"></i> 修改密码
+                                        </button>
+                                        <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                                            <i class="fas fa-undo"></i> 重置
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- 消息提示模态框 -->
+    <div id="messageModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="modalTitle">提示</h4>
+                <span class="modal-close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeModal()">确定</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 页面加载完成后隐藏加载动画
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+            }, 500);
+        });
+        
+        // 密码显示/隐藏切换
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const button = field.nextElementSibling;
+            const icon = button.querySelector('i');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                field.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+        
+        // 重置表单
+        function resetForm() {
+            document.getElementById('passwordChangeForm').reset();
+        }
+        
+        // 显示消息模态框
+        function showMessage(title, message) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('messageModal').style.display = 'block';
+        }
+        
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('messageModal').style.display = 'none';
+        }
+        
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('messageModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // 密码修改表单提交
+        document.getElementById('passwordChangeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('changePasswordBtn');
+            const originalText = submitBtn.innerHTML;
+            
+            // 显示加载状态
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 修改中...';
+            
+            const formData = {
+                current_password: document.getElementById('current_password').value,
+                new_password: document.getElementById('new_password').value,
+                confirm_password: document.getElementById('confirm_password').value
+            };
+            
+            try {
+                const response = await fetch('/api/settings/change_password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showMessage('成功', result.message);
+                    resetForm();
+                } else {
+                    showMessage('错误', result.message);
+                }
+            } catch (error) {
+                console.error('密码修改请求失败:', error);
+                showMessage('错误', '网络请求失败，请检查网络连接');
+            } finally {
+                // 恢复按钮状态
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        });
+        
+        // 侧边栏切换功能
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+        });
+    </script>
+    
+    <style>
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .settings-header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .settings-header h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .settings-sections {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .settings-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .card-header h3 {
+            margin: 0;
+            color: #495057;
+            font-size: 16px;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: flex-start;
+            gap: 30px;
+        }
+        
+        .avatar-section {
+            flex-shrink: 0;
+        }
+        
+        .avatar-container {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .user-avatar-large {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #e9ecef;
+        }
+        
+        .avatar-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 8px;
+            text-align: center;
+            font-size: 12px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            border-radius: 0 0 50% 50%;
+        }
+        
+        .avatar-container:hover .avatar-overlay {
+            opacity: 1;
+        }
+        
+        .user-details {
+            flex: 1;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .detail-item label {
+            font-weight: 600;
+            color: #495057;
+            min-width: 80px;
+            margin-right: 15px;
+        }
+        
+        .settings-form {
+            max-width: 400px;
+        }
+        
+        .password-input-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        .password-input-container input {
+            flex: 1;
+            padding-right: 40px;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .form-help {
+            color: #6c757d;
+            font-size: 12px;
+            margin-top: 5px;
+            display: block;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            background: #0056b3;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-close {
+            font-size: 24px;
+            cursor: pointer;
+            color: #aaa;
+        }
+        
+        .modal-close:hover {
+            color: #000;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #e9ecef;
+            text-align: right;
+        }
+        
+        @media (max-width: 768px) {
+            .user-profile {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            
+            .settings-container {
+                padding: 10px;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</body>
+</html>

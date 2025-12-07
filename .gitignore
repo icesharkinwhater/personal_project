@@ -1,0 +1,29 @@
+# 虚拟环境目录
+venv/
+
+# Python编译缓存
+__pycache__/
+*.pyc
+
+# 数据库文件
+*.db
+
+# 输出文件
+output.txt
+
+# Git仓库目录
+.git/
+
+# 编辑器配置
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 日志文件
+*.log

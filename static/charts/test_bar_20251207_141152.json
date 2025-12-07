@@ -1,0 +1,102 @@
+{
+  "title": {
+    "text": "城市数据量统计",
+    "subtext": "各城市爬取数据量对比",
+    "left": "center",
+    "textStyle": {
+      "color": "#333",
+      "fontSize": 18,
+      "fontWeight": "bold"
+    }
+  },
+  "tooltip": {
+    "trigger": "axis",
+    "axisPointer": {
+      "type": "shadow"
+    }
+  },
+  "grid": {
+    "left": "3%",
+    "right": "4%",
+    "bottom": "3%",
+    "containLabel": true
+  },
+  "xAxis": {
+    "type": "category",
+    "data": [
+      "北京",
+      "上海",
+      "广州",
+      "深圳",
+      "杭州",
+      "南京",
+      "成都"
+    ],
+    "name": "城市",
+    "nameLocation": "middle",
+    "nameGap": 30,
+    "axisLabel": {
+      "interval": 0,
+      "rotate": 45
+    }
+  },
+  "yAxis": {
+    "type": "value",
+    "name": "数据量",
+    "nameLocation": "middle",
+    "nameGap": 50
+  },
+  "series": [
+    {
+      "name": "城市数据量统计",
+      "type": "bar",
+      "data": [
+        120,
+        200,
+        150,
+        80,
+        70,
+        110,
+        130
+      ],
+      "itemStyle": {
+        "color": {
+          "type": "linear",
+          "x": 0,
+          "y": 0,
+          "x2": 0,
+          "y2": 1,
+          "colorStops": [
+            {
+              "offset": 0,
+              "color": "#FF6B6B"
+            },
+            {
+              "offset": 1,
+              "color": "#4ECDC4"
+            }
+          ]
+        },
+        "borderRadius": [
+          4,
+          4,
+          0,
+          0
+        ]
+      },
+      "emphasis": {
+        "itemStyle": {
+          "shadowBlur": 10,
+          "shadowOffsetX": 0,
+          "shadowColor": "rgba(0, 0, 0, 0.5)"
+        }
+      },
+      "label": {
+        "show": true,
+        "position": "top",
+        "formatter": "{c}"
+      }
+    }
+  ],
+  "backgroundColor": "transparent"
+}

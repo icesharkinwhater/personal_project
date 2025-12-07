@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数智大屏 - 智能瞭望数据分析处理系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bigdata.css') }}">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="{{ url_for('static', filename='js/echarts/echarts.min.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/echarts/map/china.js') }}"></script>
+</head>
+<body>
+    <div class="bigdata-container">
+        <header class="bigdata-header">
+            <h1><i class="fas fa-chart-bar"></i> 数智大屏</h1>
+            <div class="header-info">
+                <span class="date-time" id="dateTime"></span>
+                <a href="{{ url_for('dashboard') }}" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> 返回控制台
+                </a>
+            </div>
+        </header>
+
+        <main class="bigdata-main">
+            <section class="dashboard-grid">
+                <div class="grid-item china-map">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-map-marked-alt"></i> 中国地图热力图</h2>
+                        </div>
+                        <div class="card-body">
+                            <div id="chinaMapChart" class="chart-container"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-item latest-data">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-list"></i> 最新数据</h2>
+                        </div>
+                        <div class="card-body">
+                            <div id="latestDataList" class="data-list-container">
+                                <div class="loading">
+                                    <i class="fas fa-spinner fa-spin"></i> 加载中...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-item keyword-trend">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-chart-line"></i> 关键字趋势</h2>
+                        </div>
+                        <div class="card-body">
+                            <div id="keywordTrendChart" class="chart-container"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-item risk-report">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-exclamation-triangle"></i> 风险报表</h2>
+                        </div>
+                        <div class="card-body">
+                            <div id="riskReportChart" class="chart-container"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-item stats-cards">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-chart-pie"></i> 数据统计</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-database"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <div class="stat-value" id="totalData">0</div>
+                                        <div class="stat-label">总数据量</div>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-key"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <div class="stat-value" id="totalKeywords">0</div>
+                                        <div class="stat-label">关键字数量</div>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <div class="stat-value" id="riskCount">0</div>
+                                        <div class="stat-label">风险数据</div>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                    <div class="stat-info">
+                                        <div class="stat-value" id="hotCities">0</div>
+                                        <div class="stat-label">热点城市</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-item real-time-feed">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-broadcast-tower"></i> 实时动态</h2>
+                        </div>
+                        <div class="card-body">
+                            <div id="realTimeFeed" class="feed-container">
+                                <div class="loading">
+                                    <i class="fas fa-spinner fa-spin"></i> 加载中...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initBigDataDashboard();
+        });
+
+        function initBigDataDashboard() {
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+
+            initChinaMap();
+            initKeywordTrend();
+            initRiskReport();
+            loadLatestData();
+            loadStatsData();
+            loadRealTimeFeed();
+
+            setInterval(loadLatestData, 30000);
+            setInterval(loadStatsData, 60000);
+            setInterval(loadRealTimeFeed, 5000);
+        }
+
+        function updateDateTime() {
+            const now = new Date();
+            const dateTimeString = now.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('dateTime').textContent = dateTimeString;
+        }
+
+        function initChinaMap() {
+            const chartDom = document.getElementById('chinaMapChart');
+            const myChart = echarts.init(chartDom);
+
+            fetch('/api/china-map-data')
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        const data = result.data;
+                        const option = {
+                            title: {
+                                text: '全国数据分布热力图',
+                                textStyle: {
+                                    color: '#fff',
+                                    fontSize: 16
+                                },
+                                left: 'center',
+                                top: 20
+                            },
+                            tooltip: {
+                                trigger: 'item',
+                                formatter: function(params) {
+                                    return params.name + '<br/>数据量: ' + (params.value || 0);
+                                }
+                            },
+                            geo: {
+                                map: 'china',
+                                roam: true,
+                                scaleLimit: {
+                                    min: 1,
+                                    max: 5
+                                },
+                                zoom: 1.2,
+                                top: 40,
+                                label: {
+                                    normal: {
+                                        show: true,
+                                        fontSize: '10',
+                                        color: 'rgba(255,255,255,0.7)'
+                                    }
+                                },
+                                itemStyle: {
+                                    normal: {
+                                        borderColor: 'rgba(0, 0, 0, 0.2)'
+                                    },
+                                    emphasis: {
+                                        areaColor: '#f2d5ad',
+                                        shadowOffsetX: 0,
+                                        shadowOffsetY: 0,
+                                        borderWidth: 0
+                                    }
+                                }
+                            },
+                            visualMap: {
+                                min: 0,
+                                max: Math.max(...data.map(item => item.value)) || 50,
+                                text: ['高', '低'],
+                                realtime: false,
+                                calculable: true,
+                                inRange: {
+                                    color: ['#313695', '#4575b4', '#74add1', '#abd9e9', '#e0f3f8', '#ffffcc', '#fee090', '#fdae61', '#f46d43', '#d73027', '#a50026']
+                                },
+                                textStyle: {
+                                    color: '#fff'
+                                },
+                                bottom: 40,
+                                left: 40
+                            },
+                            series: [
+                                {
+                                    name: '数据量',
+                                    type: 'map',
+                                    geoIndex: 0,
+                                    data: data
+                                }
+                            ]
+                        };
+
+                        myChart.setOption(option);
+                    } else {
+                        throw new Error(result.error || '未知错误');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading China map data:', error);
+                    myChart.setOption({
+                        title: {
+                            text: '地图数据加载失败: ' + error.message,
+                            textStyle: {
+                                color: '#fff',
+                                fontSize: 16
+                            },
+                            left: 'center',
+                            top: 'center'
+                        }
+                    });
+                });
+
+            window.addEventListener('resize', function() {
+                myChart.resize();
+            });
+        }
+
+        function initKeywordTrend() {
+            const chartDom = document.getElementById('keywordTrendChart');
+            const myChart = echarts.init(chartDom);
+
+            fetch('/api/keyword-trend')
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        const trendData = result.trend_data || [];
+                        const keywordData = result.keyword_data || [];
+                        
+                        // 准备数据
+                        const dates = trendData.map(item => item.date);
+                        const counts = trendData.map(item => item.count);
+                        const keywords = keywordData.map(item => item.keyword);
+                        const keywordCounts = keywordData.map(item => item.count);
+                        
+                        const option = {
+                            title: {
+                                text: '关键字趋势分析',
+                                textStyle: {
+                                    color: '#fff',
+                                    fontSize: 14
+                                }
+                            },
+                            tooltip: {
+                                trigger: 'axis',
+                                axisPointer: {
+                                    type: 'cross',
+                                    label: {
+                                        backgroundColor: '#6a7985'
+                                    }
+                                }
+                            },
+                            legend: {
+                                data: ['数据量', '热门关键词'],
+                                textStyle: {
+                                    color: '#fff'
+                                },
+                                top: 30
+                            },
+                            grid: {
+                                left: '3%',
+                                right: '4%',
+                                bottom: '3%',
+                                top: 80,
+                                containLabel: true
+                            },
+                            xAxis: [
+                                {
+                                    type: 'category',
+                                    boundaryGap: false,
+                                    data: dates.length > 0 ? dates : ['2024-01-01', '2024-01-02', '2024-01-03', '2024-01-04', '2024-01-05'],
+                                    axisLine: {
+                                        lineStyle: {
+                                            color: '#fff'
+                                        }
+                                    }
+                                }
+                            ],
+                            yAxis: [
+                                {
+                                    type: 'value',
+                                    axisLine: {
+                                        lineStyle: {
+                                            color: '#fff'
+                                        }
+                                    },
+                                    splitLine: {
+                                        lineStyle: {
+                                            color: 'rgba(255, 255, 255, 0.1)'
+                                        }
+                                    }
+                                }
+                            ],
+                            series: [
+                                {
+                                    name: '数据量',
+                                    type: 'line',
+                                    stack: 'Total',
+                                    smooth: true,
+                                    lineStyle: {
+                                        width: 3
+                                    },
+                                    areaStyle: {
+                                    opacity: 0.3
+                                },
+                                emphasis: {
+                                    focus: 'series'
+                                },
+                                data: counts.length > 0 ? counts : [120, 132, 101, 134, 90, 230, 210]
+                            },
+                            {
+                                name: '热门关键词',
+                                type: 'bar',
+                                data: keywordCounts.length > 0 ? keywordCounts : [45, 52, 48, 61, 55, 70, 65, 80, 75, 85],
+                                itemStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                        { offset: 0, color: '#4facfe' },
+                                        { offset: 1, color: '#00f2fe' }
+                                    ])
+                                }
+                            }
+                        ]
+                    };
+
+                        myChart.setOption(option);
+                    } else {
+                        throw new Error(result.error || '未知错误');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading keyword trend data:', error);
+                    myChart.setOption({
+                        title: {
+                            text: '关键字趋势数据加载失败: ' + error.message,
+                            textStyle: {
+                                color: '#fff',
+                                fontSize: 14
+                            },
+                            left: 'center',
+                            top: 'center'
+                        }
+                    });
+                });
+
+            window.addEventListener('resize', function() {
+                myChart.resize();
+            });
+        }
+
+        function initRiskReport() {
+            const chartDom = document.getElementById('riskReportChart');
+            const myChart = echarts.init(chartDom);
+
+            fetch('/api/risk-report')
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        const riskData = result.risk_data || [];
+                        const keywords = riskData.map(item => item.keyword);
+                        const counts = riskData.map(item => item.count);
+                        
+                        const option = {
+                            title: {
+                                text: '风险关键字统计',
+                                textStyle: {
+                                    color: '#fff',
+                                    fontSize: 14
+                                }
+                            },
+                            tooltip: {
+                                trigger: 'axis',
+                                axisPointer: {
+                                    type: 'shadow'
+                                }
+                            },
+                            grid: {
+                                left: '3%',
+                                right: '4%',
+                                bottom: '3%',
+                                top: 60,
+                                containLabel: true
+                            },
+                            xAxis: {
+                                type: 'value',
+                                axisLine: {
+                                    lineStyle: {
+                                        color: '#fff'
+                                    }
+                                },
+                                splitLine: {
+                                    lineStyle: {
+                                        color: 'rgba(255, 255, 255, 0.1)'
+                                    }
+                                }
+                            },
+                            yAxis: {
+                                type: 'category',
+                                data: keywords.length > 0 ? keywords : ['诈骗', '钓鱼', '恶意', '攻击', '泄露'],
+                                axisLine: {
+                                    lineStyle: {
+                                        color: '#fff'
+                                    }
+                                }
+                            },
+                            series: [
+                                {
+                                    name: '触发次数',
+                                    type: 'bar',
+                                    data: counts.length > 0 ? counts : [320, 332, 301, 334, 390],
+                                    itemStyle: {
+                                        color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                                            { offset: 0, color: '#ff6b6b' },
+                                            { offset: 1, color: '#ee5a52' }
+                                        ])
+                                    },
+                                    emphasis: {
+                                        itemStyle: {
+                                            color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                                                { offset: 0, color: '#ff5252' },
+                                                { offset: 1, color: '#e53935' }
+                                            ])
+                                        }
+                                    }
+                                }
+                            ]
+                        };
+
+                        myChart.setOption(option);
+                    } else {
+                        throw new Error(result.error || '未知错误');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading risk report data:', error);
+                    myChart.setOption({
+                        title: {
+                            text: '风险报表数据加载失败: ' + error.message,
+                            textStyle: {
+                                color: '#fff',
+                                fontSize: 14
+                            },
+                            left: 'center',
+                            top: 'center'
+                        }
+                    });
+                });
+
+            window.addEventListener('resize', function() {
+                myChart.resize();
+            });
+        }
+
+        function loadLatestData() {
+            fetch('/api/latest-data')
+                .then(response => response.json())
+                .then(result => {
+                    const container = document.getElementById('latestDataList');
+                    if (result.success && result.data && result.data.length > 0) {
+                        let html = '<ul class="data-list">';
+                        result.data.forEach(item => {
+                            html += `
+                                <li class="data-item">
+                                    <div class="data-content">
+                                        <div class="data-title">${item.title || '无标题'}</div>
+                                        <div class="data-meta">
+                                            <span class="data-domain">${item.domain || ''}</span>
+                                            <span class="data-city">${item.city || ''}</span>
+                                            <span class="data-time">${formatDateTime(item.crawled_at)}</span>
+                                        </div>
+                                    </div>
+                                </li>
+                            `;
+                        });
+                        html += '</ul>';
+                        container.innerHTML = html;
+                    } else {
+                        container.innerHTML = '<div class="no-data"><i class="fas fa-info-circle"></i> 暂无数据</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading latest data:', error);
+                    document.getElementById('latestDataList').innerHTML = 
+                        '<div class="error"><i class="fas fa-exclamation-triangle"></i> 数据加载失败: ' + error.message + '</div>';
+                });
+        }
+
+        function loadStatsData() {
+            fetch('/api/dashboard-stats')
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success && result.stats) {
+                        const stats = result.stats;
+                        document.getElementById('totalData').textContent = stats.total_data || '0';
+                        document.getElementById('todayData').textContent = stats.today_data || '0';
+                        document.getElementById('successData').textContent = stats.success_data || '0';
+                        document.getElementById('riskData').textContent = stats.risk_data || '0';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading stats data:', error);
+                });
+        }
+
+        function loadRealTimeFeed() {
+            fetch('/api/real-time-feed')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('realTimeFeed');
+                    if (data && data.length > 0) {
+                        let html = '<div class="feed-list">';
+                        data.forEach(item => {
+                            html += `
+                                <div class="feed-item">
+                                    <div class="feed-icon ${item.type || 'info'}">
+                                        <i class="fas ${getFeedIcon(item.type)}"></i>
+                                    </div>
+                                    <div class="feed-content">
+                                        <div class="feed-text">${item.message || ''}</div>
+                                        <div class="feed-time">${formatTime(item.timestamp)}</div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        html += '</div>';
+                        container.innerHTML = html;
+                    } else {
+                        container.innerHTML = '<div class="no-data"><i class="fas fa-info-circle"></i> 暂无实时动态</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading real-time feed:', error);
+                    document.getElementById('realTimeFeed').innerHTML = 
+                        '<div class="error"><i class="fas fa-exclamation-triangle"></i> 动态加载失败</div>';
+                });
+        }
+
+        function formatDateTime(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleString('zh-CN');
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return '';
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) {
+                return '刚刚';
+            } else if (diff < 3600000) {
+                return Math.floor(diff / 60000) + '分钟前';
+            } else if (diff < 86400000) {
+                return Math.floor(diff / 3600000) + '小时前';
+            } else {
+                return Math.floor(diff / 86400000) + '天前';
+            }
+        }
+
+        function getFeedIcon(type) {
+            const icons = {
+                'success': 'fa-check-circle',
+                'warning': 'fa-exclamation-triangle',
+                'error': 'fa-times-circle',
+                'info': 'fa-info-circle'
+            };
+            return icons[type] || icons['info'];
+        }
+    </script>
+</body>
+</html>
